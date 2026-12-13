@@ -1,0 +1,45 @@
+name: "Chaos Resilience Python CI & Security Scan"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-matrix:
+    name: "Python ${{ matrix.python-version }} Tests & SAST"
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies & linters
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt flake8 bandit
+
+      - name: Run Flake8 syntax checks
+        run: |
+          flake8 chaos tests cli.py --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Run Bandit SAST security scan
+        run: |
+          bandit -r chaos -ll
+
+      - name: Run unit test suite & CLI smoke check
+        run: |
+          python -m unittest discover tests -v
+          python cli.py --json > /dev/null
