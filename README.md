@@ -15,8 +15,8 @@ Modern distributed architectures cannot rely solely on staging happy-path testin
 
 1. **Steady-State SLO Hypothesis Engine (`chaos/slo_hypothesis.py`)**: Evaluates Availability (`>=99.5%`), P95 Latency (`<=250ms`), and HTTP 5xx Error Rate (`<=0.5%`) across `baseline`, `turbulence`, and `recovery` phases.
 2. **Blast-Radius Guardrails (`chaos/safety_guards.py`)**: Blocks control-plane namespaces (`kube-system`, `argocd`, `kyverno`), enforces a strict `<=25%` replica blast cap, honors `ChaosExempt=true`, and guards `Environment=prod`.
-3. **Fault Injector Registry (`chaos/injectors/`)**: Supports controlled `pod_kill` and `network_latency` experiments with unconditional `rollback()` cleanup.
-4. **Deterministic State Machine (`chaos/experiment_engine.py`)**: Orchestrates pre-flight safety, baseline verification, turbulence monitoring, circuit-breaker aborts, and tamper-evident SHA-256 receipts.
+3. **Fault Injector Registry (`chaos/injectors/`)**: Supports 7 production fault drivers (`pod_kill`, `network_latency`, `packet_loss`, `cpu_stress`, `memory_stress`, `dns_blackhole`, `az_drain`) with safety clamping and unconditional `rollback()` cleanup.
+4. **Deterministic State Machine & Chaos Mesh CRD Compiler (`chaos/experiment_engine.py`, `chaos/crd_compiler.py`)**: Orchestrates pre-flight safety, circuit-breaker aborts, SHA-256 receipts, and compiles declarative `chaos-mesh.org/v1alpha1` YAML manifests.
 
 ---
 
@@ -31,7 +31,7 @@ pip install -r requirements.txt
 python cli.py
 python cli.py --json
 
-# Execute Automated Unit Tests (4/4 Passing)
+# Execute Automated Unit Tests (9/9 Passing)
 python -m unittest discover tests -v
 ```
 
@@ -40,3 +40,4 @@ python -m unittest discover tests -v
 ## 📖 Architecture Documentation
 
 - [Chaos Engineering Architecture & Blast-Radius Guardrails](docs/chaos-architecture-and-guardrails.md)
+- [Fault Injection Catalog & Chaos Mesh CRD Reference](docs/fault-injection-catalog-and-crds.md)
