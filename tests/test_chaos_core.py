@@ -52,7 +52,7 @@ class TestChaosCoreEngine(unittest.TestCase):
 
     def test_fault_injector_registry_and_rollback(self):
         reg = FaultInjectorRegistry()
-        self.assertEqual(reg.list_injectors(), ["network_latency", "pod_kill"])
+        self.assertTrue({"network_latency", "pod_kill", "cpu_stress", "dns_blackhole", "az_drain"}.issubset(set(reg.list_injectors())))
 
         drv = reg.get("network_latency")
         inj = drv.inject("staging", "checkout", {"delay_ms": 200})

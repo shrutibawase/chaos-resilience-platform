@@ -102,9 +102,18 @@ class FaultInjectorRegistry:
     """Central registry mapping fault type names to injector drivers."""
 
     def __init__(self):
+        from chaos.injectors.stress_injector import CPUStressInjector, MemoryStressInjector
+        from chaos.injectors.dns_network_injector import DNSBlackholeInjector, PacketLossInjector
+        from chaos.injectors.az_drain_injector import AvailabilityZoneDrainInjector
+
         self._drivers: Dict[str, BaseFaultInjector] = {}
         self.register(PodTerminationInjector())
         self.register(NetworkLatencyInjector())
+        self.register(CPUStressInjector())
+        self.register(MemoryStressInjector())
+        self.register(DNSBlackholeInjector())
+        self.register(PacketLossInjector())
+        self.register(AvailabilityZoneDrainInjector())
 
     def register(self, driver: BaseFaultInjector) -> None:
         self._drivers[driver.injector_name] = driver
