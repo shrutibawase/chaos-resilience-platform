@@ -1,0 +1,65 @@
+[
+  {
+    "spec": {
+      "experiment_id": "GD-201",
+      "title": "Payment API Pod Disruption Budget Check",
+      "namespace": "staging",
+      "workload": "payment-api",
+      "injector_type": "pod_kill",
+      "total_replicas": 8,
+      "impacted_replicas": 2,
+      "injector_params": { "kill_count": 2 },
+      "tags": { "Environment": "staging" }
+    },
+    "error_budget": { "slo_target_pct": 99.9, "observed_30d_err_pct": 0.02, "err_1h_pct": 0.02, "err_6h_pct": 0.02 },
+    "baseline_probe": { "availability_pct": 99.96, "p95_latency_ms": 115.0, "error_rate_pct": 0.03 },
+    "turbulence_probe": { "availability_pct": 99.84, "p95_latency_ms": 172.0, "error_rate_pct": 0.12 }
+  },
+  {
+    "spec": {
+      "experiment_id": "GD-202",
+      "title": "Checkout HPA CPU Saturation Verification",
+      "namespace": "staging",
+      "workload": "checkout-worker",
+      "injector_type": "cpu_stress",
+      "total_replicas": 8,
+      "impacted_replicas": 2,
+      "injector_params": { "workers": 2, "load_pct": 85 },
+      "tags": { "Environment": "staging" }
+    },
+    "error_budget": { "slo_target_pct": 99.9, "observed_30d_err_pct": 0.03, "err_1h_pct": 0.03, "err_6h_pct": 0.03 },
+    "baseline_probe": { "availability_pct": 99.92, "p95_latency_ms": 128.0, "error_rate_pct": 0.04 },
+    "turbulence_probe": { "availability_pct": 99.72, "p95_latency_ms": 215.0, "error_rate_pct": 0.18 }
+  },
+  {
+    "spec": {
+      "experiment_id": "GD-203",
+      "title": "Orders Multi-AZ Drain Failover Test",
+      "namespace": "staging",
+      "workload": "orders-api",
+      "injector_type": "az_drain",
+      "total_replicas": 9,
+      "impacted_replicas": 2,
+      "injector_params": { "target_zone": "eastus2-1" },
+      "tags": { "Environment": "staging" }
+    },
+    "error_budget": { "slo_target_pct": 99.9, "observed_30d_err_pct": 0.01, "err_1h_pct": 0.01, "err_6h_pct": 0.01 },
+    "baseline_probe": { "availability_pct": 99.98, "p95_latency_ms": 98.0, "error_rate_pct": 0.01 },
+    "turbulence_probe": { "availability_pct": 99.85, "p95_latency_ms": 165.0, "error_rate_pct": 0.11 }
+  },
+  {
+    "spec": {
+      "experiment_id": "GD-204",
+      "title": "Fraud Engine Error-Budget Frozen Check",
+      "namespace": "staging",
+      "workload": "fraud-scorer",
+      "injector_type": "dns_blackhole",
+      "total_replicas": 4,
+      "impacted_replicas": 1,
+      "tags": { "Environment": "staging" }
+    },
+    "error_budget": { "slo_target_pct": 99.9, "observed_30d_err_pct": 0.09, "err_1h_pct": 1.60, "err_6h_pct": 0.80 },
+    "baseline_probe": { "availability_pct": 99.90, "p95_latency_ms": 140.0, "error_rate_pct": 0.05 },
+    "turbulence_probe": { "availability_pct": 99.10, "p95_latency_ms": 340.0, "error_rate_pct": 0.90 }
+  }
+]
