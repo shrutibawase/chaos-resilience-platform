@@ -1,14 +1,17 @@
 """
 Chaos Resilience Platform Interactive & CI Runner CLI
+Supports Core Chaos Verification (default) and Enterprise GameDay Scorecard (--gameday).
 Author: Shruti Bawase
 """
 
+import os
 import argparse
 import json
 from typing import List, Dict, Any
 
 from chaos.experiment_engine import ChaosExperimentEngine, ChaosExperimentSpec
 from chaos.slo_hypothesis import TelemetryProbe
+from chaos.gameday_runner import GameDayOrchestrator
 
 try:
     from rich.console import Console
@@ -18,6 +21,9 @@ try:
     console = Console()
 except ImportError:
     HAS_RICH = False
+
+
+CATALOG_PATH = os.path.join(os.path.dirname(__file__), "chaos", "scenarios", "gameday_catalog.json")
 
 
 def execute_gameday_suite() -> List[Dict[str, Any]]:
@@ -76,10 +82,50 @@ def execute_gameday_suite() -> List[Dict[str, Any]]:
     return results
 
 
+def run_enterprise_gameday(as_json: bool = False) -> None:
+    with open(CATALOG_PATH, "r", encoding="utf-8") as f:
+        scenarios = json.load(f)
+
+    report = GameDayOrchestrator().run_suite(scenarios)
+    if as_json:
+        print(json.dumps(report, indent=2))
+        return
+
+    sc = report["scorecard"]
+    if HAS_RICH:
+        console.print(Panel.fit(
+            "[bold red]⚡ Chaos Resilience Platform — Enterprise GameDay[/bold red]\n"
+            f"[bold green]Resilience Score: {sc['resilience_score']}/100 (Grade: {sc['grade']})[/bold green]\n"
+            "[italic green]Designed by Shruti Bawase[/italic green]",
+            border_style="red"
+        ))
+        table = Table(title="🧪 GameDay Catalog & Error Budget Gates", show_lines=True)
+        table.add_column("ID", style="cyan")
+        table.add_column("Experiment", style="white")
+        table.add_column("Workload", style="yellow")
+        table.add_column("Verdict", style="bold")
+        for r in report["experiments"]:
+            table.add_row(r["experiment_id"], r["title"], r.get("workload", "-"), r["status"])
+        console.print(table)
+    else:
+        print("=" * 78)
+        print("⚡ Chaos Resilience Platform — Enterprise GameDay (Designed by Shruti Bawase)")
+        print(f"🏆 Resilience Score: {sc['resilience_score']}/100 (Grade: {sc['grade']}) | Pass Rate: {sc['pass_rate_pct']}%")
+        print("=" * 78)
+        for r in report["experiments"]:
+            print(f"• [{r['experiment_id']}] {r['title']:42s} | {r.get('workload','-'):16s} | {r['status']}")
+        print("=" * 78)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Chaos Resilience Platform CLI")
-    parser.add_argument("--json", action="store_true", help="Emit JSON GameDay execution report")
+    parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    parser.add_argument("--gameday", action="store_true", help="Execute full enterprise GameDay catalog & compute Scorecard")
     args = parser.parse_args()
+
+    if args.gameday:
+        run_enterprise_gameday(as_json=args.json)
+        return
 
     results = execute_gameday_suite()
 
@@ -94,7 +140,7 @@ def main():
             "[italic green]Designed by Shruti Bawase[/italic green]",
             border_style="red"
         ))
-        table = Table(title="🧪 GameDay Chaos Verification Report", show_lines=True)
+        table = Table(title="🧪 Core Chaos Verification Report", show_lines=True)
         table.add_column("ID", style="cyan")
         table.add_column("Experiment", style="white")
         table.add_column("Blast %", style="yellow")
