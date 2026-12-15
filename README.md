@@ -17,6 +17,7 @@ Modern distributed architectures cannot rely solely on staging happy-path testin
 2. **Blast-Radius Guardrails (`chaos/safety_guards.py`)**: Blocks control-plane namespaces (`kube-system`, `argocd`, `kyverno`), enforces a strict `<=25%` replica blast cap, honors `ChaosExempt=true`, and guards `Environment=prod`.
 3. **Fault Injector Registry (`chaos/injectors/`)**: Supports 7 production fault drivers (`pod_kill`, `network_latency`, `packet_loss`, `cpu_stress`, `memory_stress`, `dns_blackhole`, `az_drain`) with safety clamping and unconditional `rollback()` cleanup.
 4. **Deterministic State Machine & Chaos Mesh CRD Compiler (`chaos/experiment_engine.py`, `chaos/crd_compiler.py`)**: Orchestrates pre-flight safety, circuit-breaker aborts, SHA-256 receipts, and compiles declarative `chaos-mesh.org/v1alpha1` YAML manifests.
+5. **Continuous GameDay, Burn-Rate Gates & Scorecard (`chaos/error_budget.py`, `chaos/topology_analyzer.py`, `chaos/scorecard.py`, `chaos/gameday_runner.py`)**: Enforces multi-window SRE error budget freeze gates (`14.4x` 1h / `6.0x` 6h), detects microservice SPOF cascading blast radii, and scores GameDay runs (`0–100`, Grade `A+`–`F`).
 
 ---
 
@@ -27,11 +28,12 @@ git clone https://github.com/shrutibawase/chaos-resilience-platform.git
 cd chaos-resilience-platform
 pip install -r requirements.txt
 
-# Run GameDay Chaos Verification Suite
+# Run Core & Enterprise GameDay Chaos Verification Suites
 python cli.py
-python cli.py --json
+python cli.py --gameday
+python cli.py --gameday --json
 
-# Execute Automated Unit Tests (9/9 Passing)
+# Execute Automated Unit Tests (13/13 Passing)
 python -m unittest discover tests -v
 ```
 
@@ -41,3 +43,4 @@ python -m unittest discover tests -v
 
 - [Chaos Engineering Architecture & Blast-Radius Guardrails](docs/chaos-architecture-and-guardrails.md)
 - [Fault Injection Catalog & Chaos Mesh CRD Reference](docs/fault-injection-catalog-and-crds.md)
+- [Continuous GameDay Operations, Multi-Window Error Budgets & Resilience Grading](docs/gameday-operations-and-error-budgets.md)
