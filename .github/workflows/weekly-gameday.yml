@@ -1,0 +1,39 @@
+name: "Weekly Continuous GameDay & Resilience Scorecard"
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"  # Weekly on Mondays at 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gameday-verification:
+    name: "Run Continuous GameDay & Grade SLO Resilience"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Execute GameDay Catalog & Compute Scorecard
+        run: |
+          python cli.py --gameday --json > gameday-scorecard.json
+
+      - name: Upload GameDay Scorecard Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gameday-resilience-scorecard
+          path: gameday-scorecard.json
+          retention-days: 30
