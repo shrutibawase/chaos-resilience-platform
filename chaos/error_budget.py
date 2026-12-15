@@ -72,9 +72,9 @@ class ErrorBudgetGate:
         return ErrorBudgetStatus(
             service=service,
             slo_target_pct=slo_target_pct,
-            remaining_budget_pct=remaining_pct,
-            burn_rate_1h=burn_1h,
-            burn_rate_6h=burn_6h,
+            remaining_budget_pct=round(remaining_pct, 2),
+            burn_rate_1h=round(burn_1h, 2),
+            burn_rate_6h=round(burn_6h, 2),
             chaos_allowed=len(reasons) == 0,
             freeze_reasons=reasons,
         )

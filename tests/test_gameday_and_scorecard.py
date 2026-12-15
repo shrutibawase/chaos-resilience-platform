@@ -26,7 +26,7 @@ class TestGameDayAndScorecard(unittest.TestCase):
 
         healthy = gate.evaluate("payments", 99.9, observed_error_rate_30d_pct=0.02, error_rate_1h_pct=0.02)
         self.assertTrue(healthy.chaos_allowed)
-        self.assertEqual(healthy.remaining_budget_pct, 80.0)
+        self.assertAlmostEqual(healthy.remaining_budget_pct, 80.0, places=2)
 
         # 1h fast-burn (>=14.4x of 0.1% budget -> >=1.44%) freezes chaos
         fast_burn = gate.evaluate("checkout", 99.9, observed_error_rate_30d_pct=0.02, error_rate_1h_pct=1.60)
