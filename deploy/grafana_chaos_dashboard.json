@@ -1,0 +1,66 @@
+{
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0, "max": 100 } },
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [{ "expr": "chaos_resilience_score", "refId": "A" }],
+      "title": "Service Resilience Score (0-100)",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "unit": "percent" } },
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+      "id": 2,
+      "targets": [{ "expr": "chaos_gameday_pass_rate_pct", "refId": "A" }],
+      "title": "GameDay SLO Hypothesis Pass Rate",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 },
+      "id": 3,
+      "targets": [{ "expr": "chaos_experiments_executed_total", "refId": "A" }],
+      "title": "Chaos Experiments Executed",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
+      "id": 4,
+      "targets": [{ "expr": "chaos_experiments_frozen_or_blocked_total", "refId": "A" }],
+      "title": "Error-Budget Frozen / Safety Blocked",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 6 },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "chaos_experiment_status",
+          "legendFormat": "{{workload}} [{{experiment_id}} - {{status}}]",
+          "refId": "A"
+        }
+      ],
+      "title": "Per-Workload Chaos Experiment Outcomes",
+      "type": "barchart"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["chaos", "sre", "slo", "prometheus"],
+  "time": { "from": "now-24h", "to": "now" },
+  "title": "Chaos Resilience Platform - Continuous GameDay Command",
+  "uid": "chaos-resilience-v1",
+  "version": 1
+}
